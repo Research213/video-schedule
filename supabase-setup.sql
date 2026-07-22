@@ -41,6 +41,12 @@ drop policy if exists anon_all_videos  on videos;
 create policy anon_all_members on members for all to anon using (true) with check (true);
 create policy anon_all_videos  on videos  for all to anon using (true) with check (true);
 
+-- 表级授权：RLS 管「行」，GRANT 管「表」，两者都要，否则 anon 会 42501 permission denied
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.members to anon;
+grant select, insert, update, delete on public.videos  to anon;
+grant usage, select on all sequences in schema public to anon;
+
 -- ---------- 种子数据 ----------
 -- 成员：只放实习生（管理员=看全部的视角，无需建人）
 insert into members (name, role, default_prod_days) values
